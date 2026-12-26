@@ -64,7 +64,10 @@ export default function App() {
           <span className="logo">⬡</span>
           <div>
             <div className="h1">Паспорт межпанельных швов</div>
-            <div className="sub">{BUILDING.name} · серия {BUILDING.projectSeries} · {BUILDING.floors} эт. / {BUILDING.sections} под.</div>
+            <div className="sub">
+              {BUILDING.name} · серия {BUILDING.projectSeries} · {BUILDING.floors} эт. / {BUILDING.sections} под. ·{' '}
+              {BUILDING.length.toFixed(1)} × {BUILDING.depth.toFixed(1)} м (контур OSM)
+            </div>
           </div>
         </div>
 

@@ -1,18 +1,24 @@
 // ============================================================
 // Модель данных «Паспорт межпанельных швов» (демо-генератор)
-// Дом: 9 этажей, 4 подъезда, типовой пятистеновой панельный дом.
+// Дом: Гатчина, ул. Беляева, 7 — реальный контур из OpenStreetMap
+// (way/151687748): 62.8 x 13.6 м, 5 этажей, панельная серия 121ЛО.
 // Формат сегментов совместим с Three.js BoxGeometry:
 //   [centerX, centerY, centerZ, sizeX, sizeY, sizeZ]
 // ============================================================
 
+import { SITE } from './building-geometry.js'
+
 export const BUILDING = {
-  name: 'г. Екатеринбург, ул. Панельная, д. 12',
-  projectSeries: '97 (пятистеновая серия)',
-  floors: 9,
-  sections: 4, // подъезды
-  floorHeight: 3.0, // м, шаг панелей по высоте
-  sectionWidth: 15.6, // м, ширина секции (подъезда)
-  depth: 12.0, // м, глубина дома
+  name: SITE.address,
+  projectSeries: SITE.series,
+  floors: SITE.floors,
+  sections: SITE.sections, // подъезды
+  floorHeight: SITE.floorHeight, // м, шаг панелей по высоте
+  sectionWidth: SITE.lengthM / SITE.sections, // м, ширина секции ~15.7
+  depth: SITE.widthM, // м, глубина дома (реальная, из OSM)
+  length: SITE.lengthM, // м, длина дома (реальная, из OSM)
+  lat: SITE.lat,
+  lon: SITE.lon,
 }
 
 const H = BUILDING.floorHeight
@@ -77,7 +83,7 @@ const WORK_TYPES = [
 ]
 
 const STATUS_META = {
-  primary: { label: 'Первичный (монтаж 1987, гарантия завода истекла)', color: '#3b82f6' },
+  primary: { label: 'Первичный (монтаж 1985, гарантия завода истекла)', color: '#3b82f6' },
   good: { label: 'Гарантия действует', color: '#22c55e' },
   warn: { label: 'Гарантия истекает (< 6 мес.)', color: '#f59e0b' },
   expired: { label: 'Гарантия истекла', color: '#ef4444' },
@@ -97,7 +103,7 @@ function makeSeam({ type, facade, section, floor, segment, length }) {
 
   const isPrimary = chance(0.62)
   const installDate = isPrimary
-    ? iso(1987, 1 + Math.floor(rnd() * 12), 1 + Math.floor(rnd() * 28))
+    ? iso(1985, 1 + Math.floor(rnd() * 12), 1 + Math.floor(rnd() * 28))
     : iso(2018 + Math.floor(rnd() * 7), 1 + Math.floor(rnd() * 12), 1 + Math.floor(rnd() * 28))
 
   const contractor = isPrimary ? null : pick(CONTRACTORS)
@@ -112,11 +118,11 @@ function makeSeam({ type, facade, section, floor, segment, length }) {
     status = chance(0.28) ? 'defect' : 'primary' // первичные швы: гарантия завода давно истекла, часть с дефектами
     works.push({
       date: installDate,
-      type: 'Первичный монтаж панелей и герметизация шва по типовому проекту серии (завод ЖБИ-39, СМУ-3)',
-      contractor: 'Завод ЖБИ-39 (генподрядчик: трест «Уралжилкострой»)',
+      type: 'Первичный монтаж панелей и герметизация шва по типовому проекту серии 121ЛО (СМУ-3)',
+      contractor: 'Гатчинское СМУ-3 (генподрядчик: трест «Леноблгражданстрой»)',
       crew,
       cost: null,
-      act: `akt_montazh_1987_${pad2(seq)}.pdf`,
+      act: `akt_montazh_1985_${pad2(seq)}.pdf`,
     })
   } else {
     warrantyUntil = addYears(installDate, pick([2, 3, 5]))
@@ -140,7 +146,7 @@ function makeSeam({ type, facade, section, floor, segment, length }) {
     works.push({
       date: iso(2025, 1 + Math.floor(rnd() * 12), 1 + Math.floor(rnd() * 28)),
       type: 'Обследование: выявлен дефект',
-      contractor: contractor ? contractor.name : 'УК «Северный двор»',
+      contractor: contractor ? contractor.name : 'УК «Гатчинская управляющая компания»',
       crew: 'Инженер ПТО Козлов А. В.',
       defect: pick(DEFECTS),
       cost: null,
@@ -159,7 +165,7 @@ function makeSeam({ type, facade, section, floor, segment, length }) {
     isPrimary,
     installDate,
     warrantyUntil,
-    contractor: contractor ? contractor : { name: 'Завод ЖБИ-39 (монтаж 1987)', license: '—' },
+    contractor: contractor ? contractor : { name: 'Гатчинское СМУ-3 (монтаж 1985)', license: '—' },
     crew,
     material,
     status,
